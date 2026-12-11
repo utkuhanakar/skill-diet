@@ -1,0 +1,7 @@
+{
+  "name": "skill-diet",
+  "owner": { "name": "utkuhanakar" },
+  "plugins": [
+    { "name": "skill-diet", "source": "./", "description": "Measure and prune Claude Code plugin/skill listing cost." }
+  ]
+}
