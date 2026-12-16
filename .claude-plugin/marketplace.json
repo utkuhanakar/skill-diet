@@ -1,7 +1,14 @@
 {
   "name": "skill-diet",
-  "owner": { "name": "utkuhanakar" },
+  "description": "skill-diet: rank Claude Code plugins by context cost and disable unused ones reversibly.",
+  "owner": {
+    "name": "utkuhanakar"
+  },
   "plugins": [
-    { "name": "skill-diet", "source": "./", "description": "Measure and prune Claude Code plugin/skill listing cost." }
+    {
+      "name": "skill-diet",
+      "source": "./",
+      "description": "Rank enabled plugins by always-on context cost and disable unused ones reversibly."
+    }
   ]
 }

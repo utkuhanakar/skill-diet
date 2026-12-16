@@ -1,8 +1,17 @@
 {
   "name": "skill-diet",
-  "version": "0.1.0",
-  "description": "Measure what every installed plugin and skill costs in Claude Code's skill listing, find duplicates, and disable the ones you don't use — reversibly.",
-  "author": { "name": "utkuhanakar" },
+  "version": "0.2.0",
+  "description": "One ranked table of what every enabled Claude Code plugin adds to each session, duplicate skill names, and a reversible bulk disable.",
+  "author": {
+    "name": "utkuhanakar"
+  },
   "license": "MIT",
-  "keywords": ["claude-code", "skills", "tokens", "context", "plugins", "pro-plan"]
+  "keywords": [
+    "claude-code",
+    "skills",
+    "tokens",
+    "context",
+    "plugins",
+    "pro-plan"
+  ]
 }

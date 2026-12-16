@@ -2,19 +2,32 @@
 
 [![test](https://github.com/utkuhanakar/skill-diet/actions/workflows/test.yml/badge.svg)](https://github.com/utkuhanakar/skill-diet/actions/workflows/test.yml) ![license: MIT](https://img.shields.io/badge/license-MIT-blue) ![no dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 
-**Your Claude Code has 600 skills and uses none of them well.**
+One table of every enabled Claude Code plugin, ranked by what it adds to each session, and a
+reversible way to disable the ones you don't use in one go.
 
-When too many plugins are installed, Claude Code shortens the skill listing it shows the model:
-most skills lose their descriptions, so Claude no longer knows when to use them — and you pay for
-the rest in every session. `skill-diet` measures the cost per plugin and disables what you don't
-use, reversibly.
+## Why
 
-## Real result (one Claude Pro user, 2026-11-23)
+Every enabled plugin puts the names and descriptions of its skills, agents and commands into
+Claude's context, used or not. Claude Code caps the skill listing at a share of the context window
+(`skillListingBudgetFraction`, 1% by default). Above that cap it keeps every skill name but drops the
+descriptions of the skills you use least, so Claude becomes less likely to pick them on its own.
 
-| | plugins | skills | description tokens |
-|---|---|---|---|
-| before | 61 | 634 | ~63,700 |
-| after  | 18 | 95  | ~5,800 (−91%) |
+With dozens of plugins installed, that is most of them. Disabling the plugins you never use is the
+simplest fix, because `skillOverrides` doesn't apply to plugin skills.
+
+## What Claude Code already gives you
+
+Claude Code can tell you most of this one plugin or one screen at a time:
+
+- `claude plugin details <plugin>`: a plugin's always-on token cost, per component.
+- `/skill-doctor`: what each skill costs and which ones never run.
+- `/doctor` and the **Not used recently** section of `/plugin`: plugins you haven't used.
+
+skill-diet adds three things on top:
+
+1. **One ranked table** of all enabled plugins, using Claude Code's own `plugin details` figure for each.
+2. **Duplicate skill names** across plugins (for example three different `seo-audit` skills).
+3. **Bulk disable with a dry run**, from a list you write, undone with `claude plugin enable`.
 
 ## Install
 
@@ -36,38 +49,45 @@ node scripts/skill-diet.mjs
 ## Use
 
 ```bash
-node scripts/skill-diet.mjs                       # ranked report + duplicate skill names
-node scripts/skill-diet.mjs --drop drop.json      # dry run: what would be disabled, tokens saved
-node scripts/skill-diet.mjs --drop drop.json --apply   # claude plugin disable <id> for each
-node scripts/skill-diet.mjs --json                # machine-readable
+node scripts/skill-diet.mjs                          # ranked table + duplicate skill names
+node scripts/skill-diet.mjs --drop drop.json         # dry run: what would be disabled, tokens removed
+node scripts/skill-diet.mjs --drop drop.json --apply # runs claude plugin disable <id> for each
+node scripts/skill-diet.mjs --json                   # machine-readable
 ```
 
 `drop.json`: `{ "drop": ["figma@synced", "sales@synced"] }` · Undo: `claude plugin enable <id>`.
+It only ever runs `claude plugin disable`, never uninstall. Restart Claude Code afterwards.
 
-Example report (plugin names and numbers are illustrative):
+Example output (plugin names and numbers are illustrative):
 
 ```
-4 enabled plugins · 182 skills · ~19400 description tokens
+4 enabled plugins · 182 skills · 3 agents · ~19400 always-on tokens
 
-   9800   96 skills  sales@synced
-   6100   58 skills  marketing@synced
-   2900   21 skills  superpowers@official
-    600    7 skills  code-review@official
+   tokens  skills  agents  mcp  plugin
+✂   9800      96       0    2  sales@synced
+    6100      58       0    0  marketing@synced
+    2900      21       3    0  superpowers@official
+     600       7       0    0  code-review@official
+MCP tool schemas are not included; see the "MCP tools" line in /context.
 
-Duplicate skill names: seo-audit (marketing@synced, sales@synced)
+Same skill name in several plugins: seo-audit (marketing@synced, sales@synced)
+
+Disabling 1 plugin removes ~9800 always-on tokens (51%).
+Dry run. Re-run with --apply to disable them (undo: claude plugin enable <id>).
 ```
-
-With a drop list, rows to be disabled get a ✂ and the report ends with the tokens saved.
-Nothing is disabled until you add `--apply`, and it only ever runs `claude plugin disable`, never uninstall.
-
-As a Claude Code plugin it also ships a `skill-diet` skill, so you can just say
-"my skills are a mess, audit them".
 
 ## How it measures
 
-For every enabled plugin (`claude plugin list --json`) it reads each `SKILL.md` frontmatter and
-estimates description tokens as `ceil(chars / 4)`. It's an estimate of listing pressure, not an
-exact `/context` number — restart Claude Code and check `/context` for the real figure.
+The token column is Claude Code's own always-on figure from `claude plugin details`. The total is
+before the listing cap, so a large total mostly means many skills lose their descriptions, not that
+you pay all of it every turn. If your Claude Code is too old to have `plugin details`, the row is
+marked `≈` and estimated as `ceil(chars / 4)` over each component's name, `description` and
+`when_to_use`. MCP tool schemas aren't counted; `/context` shows them.
+
+## My own numbers
+
+On 23 Nov 2026 I had 61 plugins with 634 skills enabled. After this cleanup I kept 18 plugins and 95
+skills.
 
 Requirements: Node 18+, Claude Code CLI. No dependencies. Tests: `node --test "tests/*.test.mjs"`.
 
